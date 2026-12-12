@@ -277,6 +277,54 @@ public class YurtYonetimFacade {
         }
     }
 
+    public void personelOgrenciGuncelle(int ogrenciId, String ad, String soyad, String ogrenciNo,
+                                        String bolum, String email, String telefon, String adres,
+                                        String yeniSifre) throws SQLException {
+        personelYetkisiKontrolEt();
+        Connection conn = db.getConnection();
+        boolean eskiAutoCommit = conn.getAutoCommit();
+
+        try {
+            conn.setAutoCommit(false);
+
+            boolean sifreDegisecek = yeniSifre != null && !yeniSifre.isBlank();
+            String kSql = sifreDegisecek
+                    ? "UPDATE kullanicilar SET ad = ?, soyad = ?, email = ?, telefon = ?, sifre_hash = ? WHERE kullanici_id = ?"
+                    : "UPDATE kullanicilar SET ad = ?, soyad = ?, email = ?, telefon = ? WHERE kullanici_id = ?";
+
+            try (PreparedStatement ps1 = conn.prepareStatement(kSql)) {
+                ps1.setString(1, ad.trim());
+                ps1.setString(2, soyad.trim());
+                ps1.setString(3, email.trim());
+                ps1.setString(4, telefon.trim());
+                if (sifreDegisecek) {
+                    ps1.setString(5, sha256(yeniSifre));
+                    ps1.setInt(6, ogrenciId);
+                } else {
+                    ps1.setInt(5, ogrenciId);
+                }
+                ps1.executeUpdate();
+            }
+
+            String oSql = "UPDATE ogrenciler SET ogrenci_no = ?, bolum = ?, adres = ? WHERE ogrenci_id = ?";
+            try (PreparedStatement ps2 = conn.prepareStatement(oSql)) {
+                ps2.setString(1, ogrenciNo.trim());
+                ps2.setString(2, bolum.trim());
+                ps2.setString(3, adres != null ? adres.trim() : "");
+                ps2.setInt(4, ogrenciId);
+                ps2.executeUpdate();
+            }
+
+            conn.commit();
+            olayYoneticisi.bildir("OGRENCI_GUNCELLENDI", ogrenciId);
+        } catch (SQLException e) {
+            conn.rollback();
+            throw e;
+        } finally {
+            conn.setAutoCommit(eskiAutoCommit);
+        }
+    }
+
     public void ogrenciProfilGuncelle(int ogrenciId, String telefon, String email, String adres) throws SQLException {
         Connection conn = db.getConnection();
         try (PreparedStatement ps1 = conn.prepareStatement("UPDATE kullanicilar SET telefon = ?, email = ? WHERE kullanici_id = ?")) {
