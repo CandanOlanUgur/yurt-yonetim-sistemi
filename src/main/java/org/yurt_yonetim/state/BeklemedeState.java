@@ -11,7 +11,7 @@ public class BeklemedeState implements IzinDurumuState {
             throw new IllegalArgumentException("İzin onaylama işlemi için yetkili personel gereklidir.");
         }
         talep.setPersonelAciklamasi(aciklama);
-        talep.setDurum(new OnaylandiState());
+        talep.setDurum(new OnaylandiState()); //STATE YAPISI
     }
 
     @Override
@@ -20,7 +20,7 @@ public class BeklemedeState implements IzinDurumuState {
             throw new IllegalArgumentException("İzin reddetme işlemi için yetkili personel gereklidir.");
         }
         talep.setPersonelAciklamasi(aciklama);
-        talep.setDurum(new ReddedildiState());
+        talep.setDurum(new ReddedildiState()); //STATE YAPISI
     }
 
     @Override

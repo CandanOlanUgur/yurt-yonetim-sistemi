@@ -3,14 +3,16 @@ package org.yurt_yonetim.ui;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 import org.yurt_yonetim.models.*;
 import org.yurt_yonetim.models.individuals.Ogrenci;
 import org.yurt_yonetim.models.individuals.YurtPersoneli;
 import org.yurt_yonetim.models.observer.EkranYenilemeObserver;
-import org.yurt_yonetim.models.search.OdaNoAramaStratejisi;
-import org.yurt_yonetim.models.search.OgrenciNoAramaStratejisi;
+import org.yurt_yonetim.models.search.*;
 import org.yurt_yonetim.services.YurtYonetimFacade;
 
 import java.util.List;
@@ -54,15 +56,25 @@ public class PersonelPaneli extends BorderPane {
 
     private Tab ogrenciSekmesi() {
         TextField txtAra = new TextField();
-        txtAra.setPromptText("Öğrenci No ile ara");
+        txtAra.setPromptText("Ad, ogr no veya Oda no");
         Button btnAra = new Button("Ara");
         Button btnTumu = new Button("Tümünü Göster");
+
+        ComboBox<String> cmbAramaKriteri = new ComboBox<>();
+        cmbAramaKriteri.getItems().addAll("Ad / Soyad", "Öğrenci No", "Oda No");
+        cmbAramaKriteri.setValue("Ad / Soyad");
+
 
         btnAra.setOnAction(e -> {
             try {
                 List<Ogrenci> tumu = facade.tumOgrencileriGetir();
-                List<Ogrenci> sonuc = facade.ara(tumu, txtAra.getText(), new OgrenciNoAramaStratejisi());
-                tblOgrenciler.setItems(FXCollections.observableArrayList(sonuc));
+                AramaStratejisi<Ogrenci> strateji = switch (cmbAramaKriteri.getValue()) {
+                    case "Öğrenci No" -> new OgrenciNoAramaStratejisi();
+                    case "Oda No" -> new OgrenciOdaNoAramaStratejisi();
+                    default -> new OgrenciAdSoyadAramaStratejisi();
+                };
+                List<Ogrenci> sonuc = facade.ara(tumu, txtAra.getText(), strateji);//arama kutusuna (txtAra) yazılan metni ve hangi kurala göre arama yapılacağını (Ad Soyada göre veya numaraya göre) Facade'e verir; filtrelenmiş yeni listeyi sonuc olarak alır.
+                tblOgrenciler.setItems(FXCollections.observableArrayList(sonuc)); //TableView bileşeni standart Java List'i doğrudan izleyemediği için sonucu ObservableList'e çevirip tabloyu günceller.
             } catch (Exception ex) {
                 MainApp.uyariGoster(Alert.AlertType.ERROR, "Hata", ex.getMessage());
             }
@@ -79,6 +91,15 @@ public class PersonelPaneli extends BorderPane {
         cTel.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getTelefon()));
         tblOgrenciler.getColumns().addAll(cNo, cAd, cBolum, cTel);
         tblOgrenciler.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+        tblOgrenciler.setRowFactory(tv -> {
+            TableRow<Ogrenci> row = new TableRow<>();
+            row.setOnMouseClicked(event -> {
+                if (event.getClickCount() == 2 && !row.isEmpty()) {
+                    ogrenciDetayPenceresiAc(row.getItem());
+                }
+            });
+            return row;
+        });
 
         // Yeni ogrenci ekleme formu
         TextField fAd = new TextField(); fAd.setPromptText("Ad");
@@ -100,7 +121,7 @@ public class PersonelPaneli extends BorderPane {
             }
         });
 
-        HBox aramaBar = new HBox(8, txtAra, btnAra, btnTumu);
+        HBox aramaBar = new HBox(8, cmbAramaKriteri ,txtAra, btnAra, btnTumu);
         HBox ekleBar = new HBox(6, fAd, fSoyad, fNo, fKadi, fEmail, fBolum, btnEkle);
         VBox box = new VBox(10, aramaBar, tblOgrenciler, new Label("Yeni Öğrenci Kaydı:"), ekleBar);
         box.setPadding(new Insets(15));
@@ -189,7 +210,7 @@ public class PersonelPaneli extends BorderPane {
                 d.getValue().getBaslangicTarihi() + " / " + d.getValue().getBitisTarihi()));
         TableColumn<IzinTalebi, String> cNeden = new TableColumn<>("Neden");
         cNeden.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getNeden()));
-        TableColumn<IzinTalebi, String> cDurum = new TableColumn<>("Durum (State)");
+        TableColumn<IzinTalebi, String> cDurum = new TableColumn<>("Durum");
         cDurum.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getDurumAdi()));
         tblIzinler.getColumns().addAll(cId, cOgr, cTarih, cNeden, cDurum);
         tblIzinler.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
@@ -223,6 +244,101 @@ public class PersonelPaneli extends BorderPane {
         VBox box = new VBox(10, tblIzinler, kararBar, tarihBar);
         box.setPadding(new Insets(15));
         return new Tab("İzin Talepleri", box);
+    }
+
+    private void ogrenciDetayPenceresiAc(Ogrenci ogr) {
+        Stage pencere = new Stage();
+        pencere.initModality(Modality.APPLICATION_MODAL);
+        pencere.setTitle("Öğrenci Detayı ve İzin Geçmişi - " + ogr.getAd() + " " + ogr.getSoyad());
+
+        // 1. Öğrenci Bilgileri Formu
+        GridPane form = new GridPane();
+        form.setHgap(10);
+        form.setVgap(8);
+
+        TextField txtKullaniciAdi = new TextField(ogr.getKullaniciAdi());
+        TextField txtAd = new TextField(ogr.getAd());
+        TextField txtSoyad = new TextField(ogr.getSoyad());
+        TextField txtOgrNo = new TextField(ogr.getOgrenciNo());
+        TextField txtBolum = new TextField(ogr.getBolum());
+        TextField txtEmail = new TextField(ogr.getEmail());
+        TextField txtTelefon = new TextField(ogr.getTelefon());
+        TextField txtAdres = new TextField(ogr.getAdres() != null ? ogr.getAdres() : "");
+        PasswordField txtYeniSifre = new PasswordField();
+        txtYeniSifre.setPromptText("Değiştirmek istemiyorsanız boş bırakın");
+
+        form.addRow(0, new Label("Kullanıcı Adı:"), txtKullaniciAdi, new Label("Öğrenci No:"), txtOgrNo);
+        form.addRow(1, new Label("Ad:"), txtAd, new Label("Soyad:"), txtSoyad);
+        form.addRow(2, new Label("Bölüm:"), txtBolum, new Label("E-posta:"), txtEmail);
+        form.addRow(3, new Label("Telefon:"), txtTelefon, new Label("Adres:"), txtAdres);
+        form.addRow(4, new Label("Yeni Şifre:"), txtYeniSifre);
+
+        Button btnKaydet = new Button("Bilgileri Güncelle");
+        btnKaydet.setOnAction(e -> {
+            try {
+                facade.personelOgrenciGuncelle(
+                        ogr.getId(),
+                        txtKullaniciAdi.getText(),
+                        txtAd.getText(),
+                        txtSoyad.getText(),
+                        txtOgrNo.getText(),
+                        txtBolum.getText(),
+                        txtEmail.getText(),
+                        txtTelefon.getText(),
+                        txtAdres.getText(),
+                        txtYeniSifre.getText()
+                );
+                MainApp.uyariGoster(Alert.AlertType.INFORMATION, "Başarılı", "Öğrenci bilgileri güncellendi.");
+                pencere.close();
+            } catch (Exception ex) {
+                MainApp.uyariGoster(Alert.AlertType.ERROR, "Hata", ex.getMessage());
+            }
+        });
+
+        // 2. Aktif Oda Bilgisi
+        Label lblOda = new Label();
+        lblOda.setStyle("-fx-font-weight: bold;");
+        try {
+            lblOda.setText("Oda Bilgisi: " + facade.ogrenciOdaBilgisiGetir(ogr.getId()));
+        } catch (Exception ex) {
+            lblOda.setText("Oda bilgisi alınamadı.");
+        }
+
+        // 3. Öğrencinin İzin Geçmişi Tablosu
+        TableView<IzinTalebi> tblGecmis = new TableView<>();
+        TableColumn<IzinTalebi, String> cTarih = new TableColumn<>("Tarih Aralığı");
+        cTarih.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().getBaslangicTarihi() + " / " + d.getValue().getBitisTarihi()));
+
+        TableColumn<IzinTalebi, String> cNeden = new TableColumn<>("Neden");
+        cNeden.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getNeden()));
+
+        TableColumn<IzinTalebi, String> cDurum = new TableColumn<>("Durum");
+        cDurum.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getDurumAdi()));
+
+        TableColumn<IzinTalebi, String> cAciklama = new TableColumn<>("Personel Açıklaması");
+        cAciklama.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().getPersonelAciklamasi() != null ? d.getValue().getPersonelAciklamasi() : "-"));
+
+        tblGecmis.getColumns().addAll(cTarih, cNeden, cDurum, cAciklama);
+        tblGecmis.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+        tblGecmis.setPrefHeight(220);
+
+        try {
+            tblGecmis.setItems(FXCollections.observableArrayList(
+                    facade.ogrenciIzinTalepleriGetir(ogr.getId())));
+        } catch (Exception ex) {
+            MainApp.uyariGoster(Alert.AlertType.ERROR, "Hata", "İzin geçmişi yüklenemedi: " + ex.getMessage());
+        }
+
+        VBox icerik = new VBox(12,
+                new Label("Öğrenci Bilgileri"), form, btnKaydet,
+                new Separator(), lblOda,
+                new Label("İzin Geçmişi"), tblGecmis);
+        icerik.setPadding(new Insets(15));
+
+        pencere.setScene(new Scene(icerik, 680, 520));
+        pencere.showAndWait();
     }
 
     private void kararUygula(boolean onay, TextField txtAciklama) {
