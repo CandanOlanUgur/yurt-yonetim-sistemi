@@ -59,12 +59,13 @@ public class OgrenciPaneli extends BorderPane {
         });
 
         grid.addRow(0, new Label("Ad Soyad:"), new Label(ogrenci.getTamAd()));
-        grid.addRow(1, new Label("Öğrenci No:"), new Label(ogrenci.getOgrenciNo()));
-        grid.addRow(2, new Label("Bölüm:"), new Label(ogrenci.getBolum()));
-        grid.addRow(3, new Label("E-posta:"), txtEmail);
-        grid.addRow(4, new Label("Telefon:"), txtTel);
-        grid.addRow(5, new Label("Adres:"), txtAdres);
-        grid.add(btnKaydet, 1, 6);
+        grid.addRow(1, new Label("Kullanıcı Adı:"), new Label(ogrenci.getKullaniciAdi()));
+        grid.addRow(2, new Label("Öğrenci No:"), new Label(ogrenci.getOgrenciNo()));
+        grid.addRow(3, new Label("Bölüm:"), new Label(ogrenci.getBolum()));
+        grid.addRow(4, new Label("E-posta:"), txtEmail);
+        grid.addRow(5, new Label("Telefon:"), txtTel);
+        grid.addRow(6, new Label("Adres:"), txtAdres);
+        grid.add(btnKaydet, 1, 7);
         return new Tab("Profilim", grid);
     }
 

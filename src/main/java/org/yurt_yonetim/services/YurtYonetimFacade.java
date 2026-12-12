@@ -277,7 +277,7 @@ public class YurtYonetimFacade {
         }
     }
 
-    public void personelOgrenciGuncelle(int ogrenciId, String ad, String soyad, String ogrenciNo,
+    public void personelOgrenciGuncelle(int ogrenciId, String kullaniciAdi, String ad, String soyad, String ogrenciNo,
                                         String bolum, String email, String telefon, String adres,
                                         String yeniSifre) throws SQLException {
         personelYetkisiKontrolEt();
@@ -289,19 +289,20 @@ public class YurtYonetimFacade {
 
             boolean sifreDegisecek = yeniSifre != null && !yeniSifre.isBlank();
             String kSql = sifreDegisecek
-                    ? "UPDATE kullanicilar SET ad = ?, soyad = ?, email = ?, telefon = ?, sifre_hash = ? WHERE kullanici_id = ?"
-                    : "UPDATE kullanicilar SET ad = ?, soyad = ?, email = ?, telefon = ? WHERE kullanici_id = ?";
+                    ? "UPDATE kullanicilar SET kullanici_adi = ?, ad = ?, soyad = ?, email = ?, telefon = ?, sifre_hash = ? WHERE kullanici_id = ?"
+                    : "UPDATE kullanicilar SET kullanici_adi = ?, ad = ?, soyad = ?, email = ?, telefon = ? WHERE kullanici_id = ?";
 
             try (PreparedStatement ps1 = conn.prepareStatement(kSql)) {
-                ps1.setString(1, ad.trim());
-                ps1.setString(2, soyad.trim());
-                ps1.setString(3, email.trim());
-                ps1.setString(4, telefon.trim());
+                ps1.setString(1, kullaniciAdi.trim());
+                ps1.setString(2, ad.trim());
+                ps1.setString(3, soyad.trim());
+                ps1.setString(4, email.trim());
+                ps1.setString(5, telefon.trim());
                 if (sifreDegisecek) {
-                    ps1.setString(5, sha256(yeniSifre));
-                    ps1.setInt(6, ogrenciId);
+                    ps1.setString(6, sha256(yeniSifre));
+                    ps1.setInt(7, ogrenciId);
                 } else {
-                    ps1.setInt(5, ogrenciId);
+                    ps1.setInt(6, ogrenciId);
                 }
                 ps1.executeUpdate();
             }

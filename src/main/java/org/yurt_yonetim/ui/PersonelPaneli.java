@@ -256,6 +256,7 @@ public class PersonelPaneli extends BorderPane {
         form.setHgap(10);
         form.setVgap(8);
 
+        TextField txtKullaniciAdi = new TextField(ogr.getKullaniciAdi());
         TextField txtAd = new TextField(ogr.getAd());
         TextField txtSoyad = new TextField(ogr.getSoyad());
         TextField txtOgrNo = new TextField(ogr.getOgrenciNo());
@@ -266,16 +267,18 @@ public class PersonelPaneli extends BorderPane {
         PasswordField txtYeniSifre = new PasswordField();
         txtYeniSifre.setPromptText("Değiştirmek istemiyorsanız boş bırakın");
 
-        form.addRow(0, new Label("Ad:"), txtAd, new Label("Soyad:"), txtSoyad);
-        form.addRow(1, new Label("Öğrenci No:"), txtOgrNo, new Label("Bölüm:"), txtBolum);
-        form.addRow(2, new Label("E-posta:"), txtEmail, new Label("Telefon:"), txtTelefon);
-        form.addRow(3, new Label("Adres:"), txtAdres, new Label("Yeni Şifre:"), txtYeniSifre);
+        form.addRow(0, new Label("Kullanıcı Adı:"), txtKullaniciAdi, new Label("Öğrenci No:"), txtOgrNo);
+        form.addRow(1, new Label("Ad:"), txtAd, new Label("Soyad:"), txtSoyad);
+        form.addRow(2, new Label("Bölüm:"), txtBolum, new Label("E-posta:"), txtEmail);
+        form.addRow(3, new Label("Telefon:"), txtTelefon, new Label("Adres:"), txtAdres);
+        form.addRow(4, new Label("Yeni Şifre:"), txtYeniSifre);
 
         Button btnKaydet = new Button("Bilgileri Güncelle");
         btnKaydet.setOnAction(e -> {
             try {
                 facade.personelOgrenciGuncelle(
                         ogr.getId(),
+                        txtKullaniciAdi.getText(),
                         txtAd.getText(),
                         txtSoyad.getText(),
                         txtOgrNo.getText(),
