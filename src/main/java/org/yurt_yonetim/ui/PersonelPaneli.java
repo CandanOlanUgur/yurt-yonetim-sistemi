@@ -9,8 +9,7 @@ import org.yurt_yonetim.models.*;
 import org.yurt_yonetim.models.individuals.Ogrenci;
 import org.yurt_yonetim.models.individuals.YurtPersoneli;
 import org.yurt_yonetim.models.observer.EkranYenilemeObserver;
-import org.yurt_yonetim.models.search.OdaNoAramaStratejisi;
-import org.yurt_yonetim.models.search.OgrenciNoAramaStratejisi;
+import org.yurt_yonetim.models.search.*;
 import org.yurt_yonetim.services.YurtYonetimFacade;
 
 import java.util.List;
@@ -54,15 +53,25 @@ public class PersonelPaneli extends BorderPane {
 
     private Tab ogrenciSekmesi() {
         TextField txtAra = new TextField();
-        txtAra.setPromptText("Öğrenci No ile ara");
+        txtAra.setPromptText("Ad, ogr no veya Oda no");
         Button btnAra = new Button("Ara");
         Button btnTumu = new Button("Tümünü Göster");
+
+        ComboBox<String> cmbAramaKriteri = new ComboBox<>();
+        cmbAramaKriteri.getItems().addAll("Ad / Soyad", "Öğrenci No", "Oda No");
+        cmbAramaKriteri.setValue("Ad / Soyad");
+
 
         btnAra.setOnAction(e -> {
             try {
                 List<Ogrenci> tumu = facade.tumOgrencileriGetir();
-                List<Ogrenci> sonuc = facade.ara(tumu, txtAra.getText(), new OgrenciNoAramaStratejisi());
-                tblOgrenciler.setItems(FXCollections.observableArrayList(sonuc));
+                AramaStratejisi<Ogrenci> strateji = switch (cmbAramaKriteri.getValue()) {
+                    case "Öğrenci No" -> new OgrenciNoAramaStratejisi();
+                    case "Oda No" -> new OgrenciOdaNoAramaStratejisi();
+                    default -> new OgrenciAdSoyadAramaStratejisi();
+                };
+                List<Ogrenci> sonuc = facade.ara(tumu, txtAra.getText(), strateji);//arama kutusuna (txtAra) yazılan metni ve hangi kurala göre arama yapılacağını (Ad Soyada göre veya numaraya göre) Facade'e verir; filtrelenmiş yeni listeyi sonuc olarak alır.
+                tblOgrenciler.setItems(FXCollections.observableArrayList(sonuc)); //TableView bileşeni standart Java List'i doğrudan izleyemediği için sonucu ObservableList'e çevirip tabloyu günceller.
             } catch (Exception ex) {
                 MainApp.uyariGoster(Alert.AlertType.ERROR, "Hata", ex.getMessage());
             }
@@ -100,7 +109,7 @@ public class PersonelPaneli extends BorderPane {
             }
         });
 
-        HBox aramaBar = new HBox(8, txtAra, btnAra, btnTumu);
+        HBox aramaBar = new HBox(8, cmbAramaKriteri ,txtAra, btnAra, btnTumu);
         HBox ekleBar = new HBox(6, fAd, fSoyad, fNo, fKadi, fEmail, fBolum, btnEkle);
         VBox box = new VBox(10, aramaBar, tblOgrenciler, new Label("Yeni Öğrenci Kaydı:"), ekleBar);
         box.setPadding(new Insets(15));
@@ -189,7 +198,7 @@ public class PersonelPaneli extends BorderPane {
                 d.getValue().getBaslangicTarihi() + " / " + d.getValue().getBitisTarihi()));
         TableColumn<IzinTalebi, String> cNeden = new TableColumn<>("Neden");
         cNeden.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getNeden()));
-        TableColumn<IzinTalebi, String> cDurum = new TableColumn<>("Durum (State)");
+        TableColumn<IzinTalebi, String> cDurum = new TableColumn<>("Durum");
         cDurum.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getDurumAdi()));
         tblIzinler.getColumns().addAll(cId, cOgr, cTarih, cNeden, cDurum);
         tblIzinler.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);

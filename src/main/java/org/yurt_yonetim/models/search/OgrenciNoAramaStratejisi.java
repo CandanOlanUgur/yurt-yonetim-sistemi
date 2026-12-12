@@ -13,10 +13,12 @@ public class OgrenciNoAramaStratejisi implements AramaStratejisi<Ogrenci> {
         if (kriter == null || kriter.isBlank()) {
             return liste;
         }
+        //kriter.trim().toLowerCase(Locale.ROOT): Kullanıcının yazdığı metnin başındaki/sonundaki
+        // boşlukları siler (trim) ve büyük/küçük harf duyarsız arama yapabilmek için tamamını küçük harfe çevirir.
         String aranan = kriter.trim().toLowerCase(Locale.ROOT);
-        return liste.stream()
-                .filter(o -> o.getOgrenciNo() != null
+        return liste.stream() //Öğrenci listesini tek tek işlenecek bir veri akışına (stream) dönüştürür.
+                .filter(o -> o.getOgrenciNo() != null //Akıştaki her bir Ogrenci nesnesini (o) iki şarttan geçirir:
                         && o.getOgrenciNo().toLowerCase(Locale.ROOT).contains(aranan))
-                .toList();
+                .toList(); //şartı sağlayan öğrencileri toplayıp yeni bir List<Ogrenci> olarak geri döndürür.
     }
 }

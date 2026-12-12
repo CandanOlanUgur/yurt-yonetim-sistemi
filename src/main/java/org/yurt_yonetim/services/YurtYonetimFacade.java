@@ -475,15 +475,26 @@ public class YurtYonetimFacade {
     public List<Ogrenci> tumOgrencileriGetir() throws SQLException {
         List<Ogrenci> liste = new ArrayList<>();
         String sql = """
+            SELECT k.*, o.ogrenci_no, o.adres, o.bolum, od.oda_no
+            FROM kullanicilar k
+            JOIN ogrenciler o ON k.kullanici_id = o.ogrenci_id
+            LEFT JOIN oda_yerlesimleri oy ON o.ogrenci_id = oy.ogrenci_id AND oy.aktif_mi = 1
+            LEFT JOIN odalar od ON oy.oda_id = od.oda_id
+            WHERE k.rol = 'OGRENCI'
+            """;
+        /*String sql = """
                 SELECT k.*, o.ogrenci_no, o.adres, o.bolum
                 FROM kullanicilar k
                 JOIN ogrenciler o ON k.kullanici_id = o.ogrenci_id
                 WHERE k.rol = 'OGRENCI'
-                """;
+                """;*/
         try (PreparedStatement ps = db.getConnection().prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                liste.add((Ogrenci) KullaniciFactory.kullaniciOlustur("OGRENCI", rs));
+                Ogrenci ogr = (Ogrenci) KullaniciFactory.kullaniciOlustur("OGRENCI", rs);
+                ogr.setAktifOdaNo(rs.getString("oda_no"));
+                liste.add(ogr);
+                //liste.add((Ogrenci) KullaniciFactory.kullaniciOlustur("OGRENCI", rs));
             }
         }
         return liste;

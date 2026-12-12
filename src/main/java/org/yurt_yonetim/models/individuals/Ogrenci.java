@@ -4,6 +4,7 @@ import java.util.List;
 
 public class Ogrenci extends Kullanici {
     private String ogrenciNo;
+    private String aktifOdaNo;
     private String adres;
     private String bolum;
 
@@ -31,6 +32,13 @@ public class Ogrenci extends Kullanici {
     }
     public void setOgrenciNo(String ogrenciNo) {
         this.ogrenciNo = ogrenciNo;
+    }
+
+    public String getAktifOdaNo() {
+        return aktifOdaNo;
+    }
+    public void setAktifOdaNo(String aktifOdaNo) {
+        this.aktifOdaNo = aktifOdaNo;
     }
 
     public String getAdres() {
