@@ -27,7 +27,7 @@ public class MainApp extends Application {
             return;
         }
         girisEkraniniGoster();
-        stage.setTitle("Yurt Yönetim Sistemi (PRJ-2)");
+        stage.setTitle("Yurt Yönetim Sistemi");
         stage.show();
     }
 
