@@ -1,5 +1,5 @@
 
-# 🏢 Yurt Yönetim Sistemi (PRJ-2)
+# 🏢 Yurt Yönetim Sistemi
 
 ## 1. Projenin Adı, Amacı ve Kapsamı
 
