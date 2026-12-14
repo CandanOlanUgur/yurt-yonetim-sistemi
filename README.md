@@ -1,3 +1,4 @@
+
 # 🏢 Yurt Yönetim Sistemi (PRJ-2)
 
 ## 1. Projenin Adı, Amacı ve Kapsamı
@@ -35,22 +36,28 @@ Sistemde **Öğrenci** ve **Yurt Personeli** olmak üzere iki temel rol bulunur.
 
 ### Use-Case Diyagramı
 Öğrenci ve Yurt Personeli rollerinin sistem üzerinde gerçekleştirebildiği tüm işlevleri ve rol sınırlarını gösterir.
+<img width="3415" height="8191" alt="UseCaseDiagram" src="https://github.com/user-attachments/assets/3f03433c-f058-4703-b22b-cd7458d103f4" />
 
 [docs/UseCaseDiagram.jpg]
 
 ### ER Diyagramı (Veritabanı Modeli)
 `KULLANICILAR`, `OGRENCILER`, `PERSONELLER`, `YURTLAR`, `ODALAR`, `ODA_YERLESIMLERI`, `IZIN_TALEPLERI` ve `BILDIRIMLER` tablolarını, birincil/yabancı anahtarları (PK/FK) ve aralarındaki bire-bir / bire-çok ilişkileri tanımlar.
 
+<img width="5571" height="6257" alt="ERDiagram" src="https://github.com/user-attachments/assets/d41be70d-6281-4bdd-b814-013758ba007f" />
+
 [docs/ERDiagram.jpg]
 
 ### Class Diyagramı
 Projede kullanılan 2 Abstract Class (`Kullanici`, `Bildirim`), bunlardan türeyen somut sınıflar (`Ogrenci`, `YurtPersoneli`, `IzinSonucBildirimi`, `OdaAtamaBildirimi`) ile tasarım desenlerinin sınıf yapısını ve ilişkilerini gösterir.
+
+<img width="4109" height="8192" alt="ClassDiagram" src="https://github.com/user-attachments/assets/92b31d0c-53b4-4bcd-8f58-b13ae74c7a8d" />
 
 [docs/ClassDiagram.jpg]
 
 ### Sequence Diyagramı (İzin Onay ve Bildirim Akışı)
 Yurt personelinin bir izin talebini onaylama/reddetme işlemi sırasında `PersonelPaneli`, `YurtYonetimFacade`, `IzinTalebi`, `IzinDurumuState`, veritabanı ve `YurtOlayYoneticisi` (Observer) arasındaki nesne etkileşimini adım adım gösterir.
 
+<img width="8192" height="3231" alt="SequenceDiagram" src="https://github.com/user-attachments/assets/4ebacb9f-ef90-4317-bee8-e61559a6a630" />
 [docs/SequenceDiagram.jpg]
 
 ---
